@@ -1,8 +1,12 @@
 'use strict';
 /* one colour scale for the whole site, like the colormap of a heatmap: t from 0 to 1 */
-const CM=(()=>{const S=[[70,92,235],[38,160,218],[38,190,160],[150,205,90],[245,166,60],[235,86,70]];return t=>{const x=Math.max(0,Math.min(.9999,t))*(S.length-1),i=x|0,f=x-i;return `rgb(${S[i].map((v,k)=>Math.round(v+(S[i+1][k]-v)*f)).join(' ')})`}})();
+/* each course owns one of the colormaps a data scientist meets every day: plasma, viridis, blues */
+const MAPS={da:[[126,3,168],[177,42,144],[213,84,110],[240,122,75],[251,166,54],[246,211,60]],ds:[[70,50,126],[49,104,142],[33,145,140],[53,183,121],[122,209,81],[200,224,50]],jr:[[35,44,126],[28,84,186],[24,130,222],[30,174,232],[70,208,226],[150,232,214]]};
+const CR=(t,c)=>{const S=MAPS[c]||MAPS.da,x=Math.max(0,Math.min(.9999,t))*(S.length-1),i=x|0,f=x-i;return S[i].map((v,k)=>Math.round(v+(S[i+1][k]-v)*f))},CM=(t,c)=>`rgb(${CR(t,c).join(' ')})`;
+/* the colour and the text colour that can be read on it */
+const HS=(t,c)=>{const L=CR(t,c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4),y=.2126*L[0]+.7152*L[1]+.0722*L[2];return `--h:${CM(t,c)};--hi:${y>.19?'#140d33':'#fff'}`};
 const sr8=s=>()=>(s=(s*16807)%2147483647)/2147483647;
-const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b1433"/><path d="M7 31C15 30 17 12 33 9" fill="none" stroke="#26bea0" stroke-width="3.500" stroke-linecap="round"/><circle cx="11" cy="24" r="3" fill="#465ceb"/><circle cx="18" cy="26" r="3" fill="#26a0da"/><circle cx="21" cy="13" r="3" fill="#f5a63c"/><circle cx="30" cy="16" r="3" fill="#eb5646"/></svg>';
+const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="21" width="9" height="16" rx="3" fill="#b12a90"/><rect x="15.500" y="12" width="9" height="25" rx="3" fill="#f07a4b"/><rect x="28" y="3" width="9" height="34" rx="3" fill="#f6d33c"/></svg>';
 /* a picture drawn as a figure in a plot: ticks on two sides */
 const PLOT=p=>`<div class="plot"><div class="fig">${p}</div></div>`;
 const T8=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
